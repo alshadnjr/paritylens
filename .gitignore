@@ -1,0 +1,9 @@
+__pycache__/
+*.egg-info/
+dist/
+build/
+node_modules/
+.venv/
+site/public/engine/
+test-results/
+.DS_Store
