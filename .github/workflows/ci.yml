@@ -1,0 +1,141 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Actions are pinned to an exact commit, because a version tag can be moved to other code.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  engine:
+    name: Engine (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python: ["3.11", "3.12", "3.13", "3.14"]
+        include:
+          - { os: windows-latest, python: "3.13" }
+          - { os: macos-latest, python: "3.13" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: It installs, and the command starts
+        run: |
+          pip install .
+          paritylens --version
+          paritylens demo
+      - run: python -m unittest discover tests
+
+  lint:
+    name: Lint, and the site shows real results
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install ruff==0.16.9
+      - run: ruff check .
+      - run: python tools/record.py --check
+
+  action:
+    name: The GitHub check finds a planted change
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Plant a change
+        run: |
+          git config user.name test && git config user.email test@example.com
+          cp examples/checkout_before.py shop.py && git add shop.py && git commit -qm before
+          cp examples/checkout_after.py shop.py
+      - uses: ./
+        with:
+          base: HEAD
+      - id: strict
+        uses: ./
+        continue-on-error: true
+        with:
+          base: HEAD
+          refactor: true
+      - uses: ./
+        with:
+          base: HEAD
+          expect: |
+            shipping: total == 500
+            refund: amount > paid
+      - name: The strict run failed, as it should
+        env:
+          OUTCOME: ${{ steps.strict.outcome }}
+        run: |
+          test "$OUTCOME" = failure
+
+  website:
+    name: Website
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium webkit firefox
+      - run: npm test
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: site/dist
+
+  publish:
+    name: Publish the website
+    needs: [engine, lint, action, website]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: The public page and its files load
+        env:
+          PAGE: ${{ steps.deploy.outputs.page_url }}
+        run: |
+          curl -fsS --retry 5 --retry-delay 5 --retry-all-errors "$PAGE" -o page.html
+          grep -q "<title>ParityLens" page.html
+          for file in $(grep -oE '(src|href)="/paritylens/[^"#]+"' page.html | sed -E 's/.*"\/paritylens\/(.*)"/\1/') pyodide/pyodide.mjs pyodide/pyodide.asm.wasm social.png; do
+            curl -fsS --retry 3 --retry-all-errors -o /dev/null -w "%{http_code} $file\n" "$PAGE$file"
+          done

@@ -52,7 +52,12 @@ def rules(refactor: bool, expect: list[str]):
 # --- Showing results ---------------------------------------------------------------------------------
 
 
-def as_text(reports, color: bool) -> str:
+def _tag(finding, strict) -> str:
+    """Only a promise can be broken, so without one a difference is just a difference."""
+    return "expected" if finding["expected"] else "surprise" if strict else "difference"
+
+
+def as_text(reports, color: bool, strict: bool) -> str:
     paint = lambda code, text: f"\033[{code}m{text}\033[0m" if color else text  # noqa: E731
     out = []
     for file, report in reports:
@@ -64,8 +69,7 @@ def as_text(reports, color: bool) -> str:
             if f["signature"]:
                 out.append(f"    Its parameters changed: {f['signature']}.")
             for finding in f["findings"]:
-                tag = "expected" if finding["expected"] else "surprise"
-                out.append(f"    {paint('2' if finding['expected'] else '31', tag)}, {_count(finding, f)}")
+                out.append(f"    {paint('2' if finding['expected'] else '31', _tag(finding, strict))}, {_count(finding, f)}")
                 out += [f"      {e['text']}" for e in finding["examples"]]
             if f["note"]:
                 out.append(f"    {f['note']}")
@@ -96,7 +100,7 @@ def _code(text) -> str:
     return f"{fence}{pad}{text}{pad}{fence}"
 
 
-def as_markdown(reports) -> str:
+def as_markdown(reports, strict: bool) -> str:
     out = ["## ParityLens"]
     if not reports:
         out.append("No Python file changed.")
@@ -108,7 +112,7 @@ def as_markdown(reports) -> str:
                 notes.append(f"- {_code(f['name'])}: its parameters changed, {f['signature']}.")
             for finding in f["findings"]:
                 first = finding["examples"][0]
-                tag = "expected" if finding["expected"] else "**surprise**"
+                tag = "expected" if finding["expected"] else f"**{_tag(finding, strict)}**"
                 rows.append(f"| {tag} | {_code(first['call'])} | {_code(first['old'])} | {_code(first['new'])} |")
                 tests += [e["test"] for e in finding["examples"] if e["test"]]
             if f["note"]:
@@ -146,7 +150,10 @@ def tests_file(reports) -> str:
         tests = [e["test"] for f in report["functions"] for x in f["findings"] if not x["expected"] for e in x["examples"] if e["test"]]
         if tests:
             module = ".".join(Path(file).with_suffix("").parts).removeprefix("src.")
-            out += [f"from {module} import *  # noqa: F403  Check this path", "", "", "\n\n".join(tests)]
+            private = sorted({name for f in report["functions"] if (name := f["name"].split(".")[0]).startswith("_") and f["findings"]})
+            out += [f"from {module} import *  # noqa: F403  Check this path"]
+            out += [f"from {module} import {', '.join(private)}"] if private else []
+            out += ["", "", "\n\n".join(tests)]
     return "\n".join(out)
 
 
@@ -186,6 +193,7 @@ def main(argv=None) -> int:
         p.error("use --refactor or --expect, not both")
     if args.cases < 1 or args.seconds <= 0:
         p.error("--cases and --seconds must be more than 0")
+    strict = bool(args.refactor or args.expect)
     live = sys.stderr.isatty()
 
     def progress(file, name):
@@ -216,9 +224,9 @@ def main(argv=None) -> int:
     if args.json:
         print(json.dumps([{"file": str(f), **r} for f, r in reports], indent=2, ensure_ascii=False))
     elif args.markdown:
-        print(as_markdown(reports), end="")
+        print(as_markdown(reports, strict), end="")
     elif reports:
-        print(as_text(reports, sys.stdout.isatty() and "NO_COLOR" not in os.environ), end="")
+        print(as_text(reports, sys.stdout.isatty() and "NO_COLOR" not in os.environ, strict), end="")
     else:
         print("No Python file changed, so there is nothing to compare.")
     if args.github:
@@ -226,8 +234,7 @@ def main(argv=None) -> int:
             print(line)
         if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
             with open(summary, "a", encoding="utf-8") as file:
-                file.write(as_markdown(reports)[:900_000])
+                file.write(as_markdown(reports, strict)[:900_000])
     if args.tests:
         Path(args.tests).write_text(tests_file(reports), encoding="utf-8")
-    strict = args.refactor or args.expect
     return 1 if strict and any(r["surprises"] or r["error"] for _, r in reports) else 0

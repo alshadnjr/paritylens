@@ -1,0 +1,41 @@
+name: ParityLens
+description: Shows what a pull request really changes. Runs the old and new Python on the same inputs.
+author: Alshadh
+branding: { icon: columns, color: orange }
+
+inputs:
+  refactor:
+    description: Set to true when nothing should change. Any difference then fails the check.
+    default: "false"
+  expect:
+    description: Rules for where change is expected, one per line, such as "amount > 100". Any other difference then fails the check.
+    default: ""
+  base:
+    description: Branch or commit to compare with. The default is the branch the pull request goes into.
+    default: ""
+  python:
+    description: Python 3.11 or newer that has your project's packages. The default is the one on the path.
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      # Inputs arrive as variables, never as part of the script, so their text can't run as a command.
+      env:
+        REFACTOR: ${{ inputs.refactor }}
+        EXPECT: ${{ inputs.expect }}
+        BASE: ${{ inputs.base }}
+        PYTHON: ${{ inputs.python }}
+        PYTHONUTF8: "1"
+      run: |
+        python="${PYTHON:-$(command -v python || command -v python3)}"
+        args=(--github)
+        if [ -n "$BASE" ]; then args+=(--base "$BASE")
+        elif [ -n "$GITHUB_BASE_REF" ]; then args+=(--base "origin/$GITHUB_BASE_REF"); fi
+        if [ "$REFACTOR" = true ]; then args+=(--refactor); fi
+        while IFS= read -r rule; do
+          if [ -n "${rule//[[:space:]]/}" ]; then args+=("--expect=$rule"); fi
+        done <<< "$EXPECT"
+        # -P keeps the project's own files from standing in for ours.
+        PYTHONPATH="$GITHUB_ACTION_PATH/src" "$python" -P -m paritylens "${args[@]}"

@@ -102,7 +102,7 @@ class Project(unittest.TestCase):
         with mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary)}):
             _, out, _ = run("--github", "--tests", "kept.py", cwd=self.root)
         self.assertIn("::warning file=src/shop/price.py,line=4,title=shipping behaves differently::With total = 500", out)
-        self.assertIn("| **surprise** | `shipping(500)` | `returned 0` | `returned 40` |", summary.read_text("utf-8"))
+        self.assertIn("| **difference** | `shipping(500)` | `returned 0` | `returned 40` |", summary.read_text("utf-8"))
         kept = (self.root / "kept.py").read_text("utf-8")
         self.assertIn("from shop.price import *", kept)
         self.assertIn("assert shipping(500) == 0", kept)
@@ -131,7 +131,7 @@ class Files(unittest.TestCase):
     def test_markdown_can_not_be_broken_by_values(self):
         self.assertEqual(_code("a|b\n`c`"), "`` a\\|b `c` ``")
         evil = {"headline": "", "error": "`</details>`\n# hi", "functions": [], "added": [], "removed": [], "surprises": 0}
-        self.assertNotIn("\n# hi", as_markdown([("a.py", evil)]))
+        self.assertNotIn("\n# hi", as_markdown([("a.py", evil)], True))
 
 
 if __name__ == "__main__":
