@@ -150,6 +150,6 @@ jobs:
         run: |
           curl -fsS --retry 5 --retry-delay 5 --retry-all-errors "$PAGE" -o page.html
           grep -q "<title>ParityLens" page.html
-          for file in $(grep -oE '(src|href)="/paritylens/[^"#]+"' page.html | sed -E 's/.*"\/paritylens\/(.*)"/\1/') pyodide/pyodide.mjs pyodide/pyodide.asm.wasm social.png; do
+          for file in $(grep -oE '(src|href)="/paritylens/[^"#]+"' page.html | sed -E 's/.*"\/paritylens\/(.*)"/\1/') pyodide/pyodide.asm.mjs pyodide/pyodide.asm.wasm social.png; do
             curl -fsS --retry 3 --retry-all-errors -o /dev/null -w "%{http_code} $file\n" "$PAGE$file"
           done
