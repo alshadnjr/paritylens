@@ -104,6 +104,7 @@ h1 .line { display: block; overflow: hidden; padding-bottom: 0.14em; margin-bott
 h1 .line > span { display: block; }
 .hero-side { display: grid; gap: 1.5rem; font-size: 1.0625rem; }
 .strip { grid-column: 1 / -1; border-top: 1px solid var(--ink); padding-top: 1rem; }
+html:not(.js) .strip { display: none; }
 .strip figcaption { max-width: 46rem; color: var(--soft); }
 .strip figcaption code { color: var(--ink); white-space: nowrap; }
 .readings { position: relative; margin-top: 1.5rem; padding-left: 4rem; height: 11rem; touch-action: pan-y; }
@@ -218,11 +219,12 @@ pre code { font-size: inherit; }
 #scene-read p.hit { border-color: var(--accent); background: var(--tint); }
 #scene-read p.reach { border-color: var(--ink); background: var(--well); }
 #scene-read p.off { color: var(--soft); }
-#scene-read em { font: 500 var(--t12) / 1 var(--sans);; white-space: nowrap; }
-#scene-run .grid { display: grid; grid-template-columns: repeat(20, 1fr); gap: clamp(3px, 0.5vw, 7px); max-width: 36rem; margin-inline: auto; }
-#scene-run i { aspect-ratio: 1; border: 1px solid var(--edge); opacity: 0; transform: scale(0.4); transition: opacity 0.3s var(--ease), transform 0.3s var(--ease); transition-delay: calc(var(--n) * 2.5ms); }
+#scene-read em { font: 500 var(--t12) / 1 var(--sans); white-space: nowrap; }
+#scene-run .grid { --between: clamp(3px, 0.5vw, 7px); display: grid; gap: var(--between); max-width: 36rem; margin-inline: auto; }
+#scene-run .grid div { display: grid; grid-template-columns: repeat(20, 1fr); gap: var(--between); opacity: 0; transform: translateX(-16px); transition: opacity 0.35s var(--ease), transform 0.35s var(--ease); transition-delay: calc(var(--n) * 40ms); }
+#scene-run i { aspect-ratio: 1; border: 1px solid var(--edge); }
 #scene-run i.d { background: var(--accent); border-color: var(--accent); }
-.stage[data-step="1"] #scene-run i { opacity: 1; transform: none; }
+.stage[data-step="1"] #scene-run .grid div { opacity: 1; transform: none; }
 #scene-shrink p { padding: 0.8rem 0; border-top: 1px solid var(--rule); color: var(--soft); overflow-wrap: anywhere; font-size: var(--t14); opacity: 0; transform: translateY(12px); transition: opacity 0.4s var(--ease), transform 0.4s var(--ease); transition-delay: calc(var(--n) * 110ms); }
 .stage[data-step="2"] #scene-shrink p { opacity: 1; transform: none; }
 #scene-shrink p.last { color: var(--ink); font-size: clamp(var(--t16), 2.2vw, var(--t28)); border-color: var(--accent); }
@@ -311,8 +313,8 @@ dialog[open] { animation: rise 0.2s var(--ease); }
   [role="tab"] { font-size: var(--t14); }
 }
 @media (max-width: 23rem) {
-  #scene-read { font-size: 0.68rem; }
-  #scene-read p { padding-inline: 0.5rem; }
+  #scene-read { font-size: 0.65rem; }
+  #scene-read p { padding-inline: 0.4rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

@@ -87,7 +87,8 @@ export function startStage() {
     ["off", "    return f\"Hello {name}\""],
   ];
   $("scene-read").append(...lines.map(([kind, code, note]) => el("p", { className: kind }, code || " ", note ? el("em", { textContent: note }) : null)));
-  $("scene-run").append(el("div", { className: "grid" }, ...[...recorded.story.tried].map((d, n) => el("i", { className: d === "1" ? "d" : "", n }))));
+  $("scene-run").append(el("div", { className: "grid" }, // Whole rows move, not 240 squares, so a slow phone keeps up.
+    ...recorded.story.tried.match(/.{1,20}/g)!.map((row, n) => el("div", { n }, ...[...row].map((d) => el("i", { className: d === "1" ? "d" : "" }))))));
   const { ladder, old, new: now } = recorded.story;
   $("scene-shrink").append(...ladder.map((code, n) =>
     el("p", { n, className: n === ladder.length - 1 ? "last" : "" }, code, n === ladder.length - 1 ? el("small", { textContent: `Before, it ${old}. Now it ${now.replace("returned", "returns")}.` }) : null)));
