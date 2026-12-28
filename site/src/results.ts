@@ -88,7 +88,7 @@ export function render(report: Report, withIntent: boolean, fresh: boolean) {
     };
     for (const state of [null, ...states]) {
       const count = state ? rows.filter((r) => r.dataset.state === state).length : rows.length;
-      const button = el("button", { type: "button", className: "chip" }, state ? nameOf(state) : "All", el("b", { textContent: String(count) }));
+      const button = el("button", { type: "button", className: "chip" }, state ? nameOf(state) : "All", " ", el("b", { textContent: String(count) }));
       button.setAttribute("aria-pressed", String(state === null));
       button.onclick = () => pick(state, button);
       chips.append(button);

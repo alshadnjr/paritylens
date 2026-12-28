@@ -90,11 +90,11 @@ export function startStage() {
   $("scene-run").append(el("div", { className: "grid" }, ...[...recorded.story.tried].map((d, n) => el("i", { className: d === "1" ? "d" : "", n }))));
   const { ladder, old, new: now } = recorded.story;
   $("scene-shrink").append(...ladder.map((code, n) =>
-    el("p", { n, className: n === ladder.length - 1 ? "last" : "" }, code, n === ladder.length - 1 ? el("small", { textContent: `Before, it ${old}. Now it ${now}.` }) : null)));
+    el("p", { n, className: n === ladder.length - 1 ? "last" : "" }, code, n === ladder.length - 1 ? el("small", { textContent: `Before, it ${old}. Now it ${now.replace("returned", "returns")}.` }) : null)));
   const steps = [...$("steps").children];
   const watch = new IntersectionObserver((entries) => {
     for (const e of entries) if (e.isIntersecting) $("stage").dataset.step = String(steps.indexOf(e.target));
-  }, { rootMargin: "-55% 0px -44% 0px" });
+  }, { rootMargin: matchMedia("(max-width: 60rem)").matches ? "-80% 0px -19% 0px" : "-55% 0px -44% 0px" });
   steps.forEach((s) => watch.observe(s));
 }
 

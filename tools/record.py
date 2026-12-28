@@ -22,13 +22,13 @@ def example(name):
 
 
 def story():
-    """Every input tried on one small change, and the way from a messy input to a simple one."""
+    """Every input tried on the discount example, and the way from a messy bill to a simple one."""
     tried, ladder = [], []
     run, shrink = engine._Check.run, engine._Check.shrink
 
     def watch_run(self, case, sides=None):
         old, new = run(self, case, sides)
-        if not ladder:
+        if self.name == "discount" and len(tried) < 240:
             tried.append(int(engine.difference(old, new) is not None))
         return old, new
 
@@ -48,8 +48,10 @@ def story():
         finally:
             self.expected = expected_answer
 
-    engine._Check.run, engine._Check.shrink = watch_run, watch_shrink
+    engine._Check.run = watch_run
     try:
+        engine.compare(*example("discount"), seconds=60)
+        engine._Check.shrink = watch_shrink
         report = engine.compare(BILL_OLD, BILL_NEW, cases=240, seconds=60)
     finally:
         engine._Check.run, engine._Check.shrink = run, shrink
@@ -57,7 +59,7 @@ def story():
     kept = [step for i, step in enumerate(ladder) if step not in ladder[:i]]
     if len(kept) > 6:
         kept = [*kept[:2], *kept[2:-2][:: max(1, (len(kept) - 4) // 2)][:2], *kept[-2:]]
-    return {"tried": "".join(map(str, tried[:240])), "ladder": kept, "old": first["old"], "new": first["new"], "call": first["call"]}
+    return {"tried": "".join(map(str, tried)), "ladder": kept, "old": first["old"], "new": first["new"], "call": first["call"]}
 
 
 def record():

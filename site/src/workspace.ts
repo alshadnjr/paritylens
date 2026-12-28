@@ -50,7 +50,7 @@ function editor(id: string, onRun: () => void): EditorView {
         python(),
         syntaxHighlighting(colours),
         look,
-        EditorView.contentAttributes.of({ "aria-labelledby": `${id}-label`, autocapitalize: "off" }),
+        EditorView.contentAttributes.of({ "aria-labelledby": `${id}-label`, autocapitalize: "off", tabindex: "0" }),
         EditorView.updateListener.of((u) => {
           if (u.docChanged && !quietEdit) edited();
         }),
