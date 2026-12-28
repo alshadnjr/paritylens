@@ -1,0 +1,115 @@
+{
+ "report": {
+  "headline": "2 of 3 changed functions now behave differently.",
+  "error": null,
+  "surprises": 2,
+  "functions": [
+   {
+    "name": "shipping",
+    "why": "edited",
+    "line": 4,
+    "signature": null,
+    "tried": 500,
+    "compared": 500,
+    "worked": 500,
+    "blocked": 0,
+    "lines": 1,
+    "reached": 1,
+    "missed": [],
+    "findings": [
+     {
+      "kind": "value",
+      "expected": false,
+      "count": 2,
+      "examples": [
+       {
+        "call": "shipping(500)",
+        "old": "returned 0",
+        "new": "returned 40",
+        "text": "With total = 500, it used to return 0. Now it returns 40.",
+        "test": "def test_shipping_keeps_its_behaviour():\n    assert shipping(500) == 0\n"
+       }
+      ]
+     }
+    ],
+    "note": null,
+    "verdict": "changed"
+   },
+   {
+    "name": "refund",
+    "why": "edited",
+    "line": 8,
+    "signature": null,
+    "tried": 500,
+    "compared": 500,
+    "worked": 500,
+    "blocked": 0,
+    "lines": 1,
+    "reached": 1,
+    "missed": [],
+    "findings": [
+     {
+      "kind": "error_gone",
+      "expected": false,
+      "count": 250,
+      "examples": [
+       {
+        "call": "refund(1, 0)",
+        "old": "stopped with ValueError: Refund is larger than the payment",
+        "new": "returned 0",
+        "text": "With amount = 1 and paid = 0, it used to stop with ValueError: Refund is larger than the payment. Now it returns 0.",
+        "test": "def test_refund_keeps_its_behaviour():\n    with pytest.raises(ValueError):\n        refund(1, 0)\n"
+       },
+       {
+        "call": "refund(2, 1)",
+        "old": "stopped with ValueError: Refund is larger than the payment",
+        "new": "returned 1",
+        "text": "With amount = 2 and paid = 1, it used to stop with ValueError: Refund is larger than the payment. Now it returns 1.",
+        "test": null
+       },
+       {
+        "call": "refund(1, 0.0)",
+        "old": "stopped with ValueError: Refund is larger than the payment",
+        "new": "returned 0.0",
+        "text": "With amount = 1 and paid = 0.0, it used to stop with ValueError: Refund is larger than the payment. Now it returns 0.0.",
+        "test": null
+       }
+      ]
+     }
+    ],
+    "note": null,
+    "verdict": "changed"
+   },
+   {
+    "name": "average",
+    "why": "edited",
+    "line": 12,
+    "signature": null,
+    "tried": 500,
+    "compared": 500,
+    "worked": 500,
+    "blocked": 0,
+    "lines": 1,
+    "reached": 1,
+    "missed": [],
+    "findings": [],
+    "note": null,
+    "verdict": "same"
+   }
+  ],
+  "added": [],
+  "removed": []
+ },
+ "story": {
+  "tried": "011011000111111001111101011001010110101011111111001111110101101111011110111111111111001001101100110000110111001110000100011011011111111111111101100110001110110111111111101010101011111100000111111101111011101010110110111100001011111010011110",
+  "ladder": [
+   "bill([{'price': 412.5, 'qty': -87}, {'price': 0.1, 'qty': 3}, {'price': -20, 'qty': 0}])",
+   "bill([{'price': 0.1, 'qty': 3}, {'price': -20, 'qty': 0}])",
+   "bill([{'price': -20, 'qty': 0}])",
+   "bill([{'price': 1, 'qty': 0}])"
+  ],
+  "old": "returned 0",
+  "new": "returned 1",
+  "call": "bill([{'price': 1, 'qty': 0}])"
+ }
+}

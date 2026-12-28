@@ -582,7 +582,7 @@ def size(value) -> float:
         return 1
     if isinstance(value, (int, float)):
         digits = len(repr(abs(value)).removesuffix(".0"))
-        return 1 + digits + abs(value) / 1e7 + (0.5 if value < 0 else 0)
+        return 1 + digits + abs(value) / 1e7 + (0.5 if value < 0 else 0) + (0.1 if isinstance(value, float) else 0)
     if isinstance(value, (str, bytes)):
         odd = sum(1 for c in value if not (isinstance(c, str) and c.isascii() and c.isalnum())) if isinstance(value, str) else 0
         return 1 + len(value) + odd / 2

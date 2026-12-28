@@ -4,6 +4,6 @@ dist/
 build/
 node_modules/
 .venv/
-site/public/engine/
+site/public/pyodide/
 test-results/
 .DS_Store
