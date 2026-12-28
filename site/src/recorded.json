@@ -59,20 +59,6 @@
         "new": "returned 0",
         "text": "With amount = 1 and paid = 0, it used to stop with ValueError: Refund is larger than the payment. Now it returns 0.",
         "test": "def test_refund_keeps_its_behaviour():\n    with pytest.raises(ValueError):\n        refund(1, 0)\n"
-       },
-       {
-        "call": "refund(2, 1)",
-        "old": "stopped with ValueError: Refund is larger than the payment",
-        "new": "returned 1",
-        "text": "With amount = 2 and paid = 1, it used to stop with ValueError: Refund is larger than the payment. Now it returns 1.",
-        "test": null
-       },
-       {
-        "call": "refund(1, 0.0)",
-        "old": "stopped with ValueError: Refund is larger than the payment",
-        "new": "returned 0.0",
-        "text": "With amount = 1 and paid = 0.0, it used to stop with ValueError: Refund is larger than the payment. Now it returns 0.0.",
-        "test": null
        }
       ]
      }

@@ -142,7 +142,7 @@ These are changes, not bugs. Some are clearly fixes. The point is that you can s
 1. **Read the change.** It compares the two versions as code, not as text, so comments and formatting don't count. If a limit moves from 500 to 499, every function that uses the limit is checked too.
 2. **Make inputs.** They come from your type hints, from calls already in your project, and from the numbers and words in the code. Values next to a limit are tried first. Inputs that reach new lines are used to make more.
 3. **Run both versions.** Each gets its own process and its own copy of every input. It compares what was returned, what was raised, what was printed and whether the input itself was changed.
-4. **Leave out noise.** If a function gives different answers to the same input, because of the time or a random number, it is reported as unsteady and not as changed.
+4. **Leave out noise.** If a function gives different answers to the same input, because of the time for example, it is reported as unsteady and not as changed. Random numbers get the same start in both versions.
 5. **Find the simplest proof.** It keeps removing parts of the input while the two versions still disagree.
 
 It reads functions, methods, dataclasses, async functions and generators. Results say how many inputs were tried and which lines were never reached.

@@ -17,7 +17,7 @@ const nameOf = (state: State) => (state === "surprise" && !judged ? "Different" 
 function brief(f: Checked): string {
   if (f.findings.length) return f.findings[0].examples[0].text;
   if (f.signature) return `Its parameters changed: ${f.signature}.`;
-  return f.note ?? `The same on all ${f.compared} inputs.`;
+  return f.note ?? f.compared === 1 ? "The same on the one input we could make." : `The same on all ${f.compared} inputs.`;
 }
 
 function reach(f: Checked): string | null {
@@ -25,7 +25,7 @@ function reach(f: Checked): string | null {
   const missed = f.missed ?? [];
   const lines = f.reached === f.lines ? `all ${f.lines} lines` : `${f.reached} of ${f.lines} lines`;
   const rest = missed.length ? ` Not reached: line ${missed.slice(0, 8).join(", ")}${missed.length > 8 ? " and more" : ""}.` : "";
-  return `Compared on ${f.compared} inputs, which ran ${f.lines === 1 ? "its only line" : lines} of the new version.${rest}`;
+  return `Compared on ${f.compared} input${f.compared === 1 ? "" : "s"}, which ran ${f.lines === 1 ? "its only line" : lines} of the new version.${rest}`;
 }
 
 function finding(f: Checked, x: Finding): HTMLElement {

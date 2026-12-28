@@ -214,11 +214,11 @@ pre code { font-size: inherit; }
 .scene { grid-area: 1 / 1; opacity: 0; transform: translateY(24px); transition: opacity 0.4s var(--ease), transform 0.5s var(--ease); font-family: var(--mono); min-width: 0; }
 .stage[data-step="0"] #scene-read, .stage[data-step="1"] #scene-run, .stage[data-step="2"] #scene-shrink { opacity: 1; transform: none; }
 #scene-read { font-size: clamp(var(--t12), 1.25vw, var(--t16)); line-height: 2; }
-#scene-read p { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0 0.75rem; border-left: 3px solid transparent; white-space: pre; }
+#scene-read p { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0 0.75rem; border-left: 3px solid transparent; white-space: pre-wrap; }
 #scene-read p.hit { border-color: var(--accent); background: var(--tint); }
 #scene-read p.reach { border-color: var(--ink); background: var(--well); }
 #scene-read p.off { color: var(--soft); }
-#scene-read em { font: 500 var(--t12) / 1 var(--sans); }
+#scene-read em { font: 500 var(--t12) / 1 var(--sans);; white-space: nowrap; }
 #scene-run .grid { display: grid; grid-template-columns: repeat(20, 1fr); gap: clamp(3px, 0.5vw, 7px); max-width: 36rem; margin-inline: auto; }
 #scene-run i { aspect-ratio: 1; border: 1px solid var(--edge); opacity: 0; transform: scale(0.4); transition: opacity 0.3s var(--ease), transform 0.3s var(--ease); transition-delay: calc(var(--n) * 2.5ms); }
 #scene-run i.d { background: var(--accent); border-color: var(--accent); }

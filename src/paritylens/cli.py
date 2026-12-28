@@ -86,7 +86,7 @@ def _count(finding, f) -> str:
 
 
 def _reach(f) -> str:
-    text = f"Compared on {f['compared']} inputs, which ran {f['reached']} of the {f['lines']} lines in the new version."
+    text = f"Compared on {f['compared']} input{'' if f['compared'] == 1 else 's'}, which ran {f['reached']} of the {f['lines']} lines in the new version."
     if f["missed"]:
         text += f" Not reached: line {', '.join(map(str, f['missed'][:8]))}{' and more' if len(f['missed']) > 8 else ''}."
     return text

@@ -157,7 +157,7 @@ def plain(value):
 
 def show(value, picture):
     if picture[0] == "iterator":
-        return cut("yields " + ", ".join(p[1] if isinstance(p[1], str) else p[0] for p in picture[1]))
+        return cut("the items " + ", ".join(p[1] if isinstance(p[1], str) else p[0] for p in picture[1]) if picture[1] else "no items")
     return cut(plain(value))
 
 

@@ -470,7 +470,8 @@ class _Check:
                 if small is not case and not self.steady(small, kind, clean):
                     small = case
                 old, new = self.run(small)
-                story = _ending(old), _ending(new)
+                # A second example earns its place by saying something else. The same error with another text does not.
+                story = tuple(s["type"] if s["end"] == "raise" else _ending(s) if kind != "error_gone" else "" for s in (old, new))
                 if story in shown:
                     continue
                 shown.add(story)
@@ -575,23 +576,29 @@ def compare(old_source, new_source, *, start=None, expect=None, only=None, examp
     mods = Module(ast.parse(old_source), find), Module(ast.parse(new_source), find)
     trees = [mods[0].tree, mods[1].tree, *(ast.parse(e) for e in examples)]
 
-    def ready(version):
-        side = start(version)
-        problem = side.load()
-        if problem:
-            side.close()
-            raise _CannotLoad(version, problem)
-        return side
+    def ready(*versions):
+        """Load each version. If one can't load, close them all: on Windows an open one locks its folder."""
+        team = []
+        try:
+            for version in versions:
+                team.append(start(version))
+                if problem := team[-1].load():
+                    raise _CannotLoad(version, problem)
+        except BaseException:
+            for side in team:
+                side.close()
+            raise
+        return team
 
     results = []
     sides = []
     try:
-        sides = [ready("old"), ready("new")]
+        sides = ready("old", "new")
         for name in names:
             if progress:
                 progress(name)
             wanted = expect.get(name, expect.get("*")) if isinstance(expect, dict) else expect
-            check = _Check(name, change, mods, sides, lambda: (ready("old"), ready("new"), ready("old")), [], wanted, cases, seconds)
+            check = _Check(name, change, mods, sides, lambda: ready("old", "new", "old"), [], wanted, cases, seconds)
             result = {"name": name.removesuffix(".__init__"), "why": change["functions"][name], "line": check.new_fn.lineno, "signature": check.signature()}
             problem = check.problem()
             if problem:
