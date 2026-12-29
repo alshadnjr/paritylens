@@ -151,6 +151,7 @@ It reads functions, methods, dataclasses, async functions and generators. Result
 
 - **That code is right.** It compares two versions. If both have the same fault, it sees no difference.
 - **That nothing changed, for certain.** Inputs are samples. "No difference" is good evidence, not proof.
+- **What a script prints.** Only functions are compared. When code outside them changed, it says so.
 - **What a database or a website would do.** Calls that write files or use the network are stopped, and the function is marked as not checked.
 - **Anything about code you don't trust.** Your functions really run. The stop on files and network prevents accidents, not attacks. For a stranger's code, use the website, which runs it inside the browser's own sandbox.
 

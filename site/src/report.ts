@@ -13,7 +13,7 @@ export interface Checked {
   reached?: number;
   missed?: number[];
 }
-export interface Report { headline: string; error: string | null; surprises: number; functions: Checked[]; added: string[]; removed: string[] }
+export interface Report { headline: string; error: string | null; surprises: number; functions: Checked[]; added: string[]; removed: string[]; outside: boolean }
 
 export type Ask = { id: number; before: string; after: string; expect: string | null };
 export type Answer =

@@ -51,6 +51,8 @@ def rules(refactor: bool, expect: list[str]):
 
 # --- Showing results ---------------------------------------------------------------------------------
 
+OUTSIDE = "Code outside functions also changed. It was not compared."
+
 
 def _tag(finding, strict) -> str:
     """Only a promise can be broken, so without one a difference is just a difference."""
@@ -78,6 +80,8 @@ def as_text(reports, color: bool, strict: bool) -> str:
         for word in ("added", "removed"):
             if report[word]:
                 out += ["", f"  {word.capitalize()}: {', '.join(report[word])}"]
+        if report["outside"] and report["functions"]:
+            out += ["", f"  {OUTSIDE}"]
     return "\n".join(out).lstrip("\n") + "\n"
 
 
@@ -117,8 +121,10 @@ def as_markdown(reports, strict: bool) -> str:
                 tests += [e["test"] for e in finding["examples"] if e["test"]]
             if f["note"]:
                 notes.append(f"- {_code(f['name'])}: {_code(f['note'])}")
-            elif f["compared"]:
+            if f["compared"]:
                 notes.append(f"- {_code(f['name'])}: {_reach(f)}")
+        if report["outside"] and report["functions"]:
+            notes.append(f"- {OUTSIDE}")
         if rows:
             out += ["", "| | Input | Before | Now |", "|---|---|---|---|", *rows]
         if notes:

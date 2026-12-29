@@ -17,7 +17,7 @@ const nameOf = (state: State) => (state === "surprise" && !judged ? "Different" 
 function brief(f: Checked): string {
   if (f.findings.length) return f.findings[0].examples[0].text;
   if (f.signature) return `Its parameters changed: ${f.signature}.`;
-  return f.note ?? f.compared === 1 ? "The same on the one input we could make." : `The same on all ${f.compared} inputs.`;
+  return f.note ?? `The same on all ${f.compared} inputs.`;
 }
 
 function reach(f: Checked): string | null {
@@ -98,6 +98,7 @@ export function render(report: Report, withIntent: boolean, fresh: boolean) {
   const extra = (["added", "removed"] as const)
     .filter((k) => report[k].length)
     .map((k) => el("p", { className: "status", textContent: `${k === "added" ? "New" : "Removed"}, so there is nothing to compare: ${report[k].join(", ")}` }));
+  if (report.outside && rows.length) extra.push(el("p", { className: "status", textContent: "Code outside functions also changed. It was not compared." }));
   box.classList.remove("fresh");
   void box.offsetWidth;
   box.classList.toggle("fresh", fresh);

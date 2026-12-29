@@ -130,7 +130,7 @@ class Files(unittest.TestCase):
 
     def test_markdown_can_not_be_broken_by_values(self):
         self.assertEqual(_code("a|b\n`c`"), "`` a\\|b `c` ``")
-        evil = {"headline": "", "error": "`</details>`\n# hi", "functions": [], "added": [], "removed": [], "surprises": 0}
+        evil = {"headline": "", "error": "`</details>`\n# hi", "functions": [], "added": [], "removed": [], "outside": False, "surprises": 0}
         self.assertNotIn("\n# hi", as_markdown([("a.py", evil)], True))
 
 

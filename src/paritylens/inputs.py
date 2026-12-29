@@ -47,8 +47,8 @@ DICTS = {"dict", "Dict", "Mapping", "MutableMapping", "DefaultDict", "OrderedDic
 SETS = {"set", "Set", "frozenset", "FrozenSet", "AbstractSet"}
 EXTERNAL = {
     "Decimal": ("Decimal('0')", "Decimal('1')", "Decimal('-1')", "Decimal('0.1')", "Decimal('99.99')"),
-    "date": ("date(2024, 1, 1)", "date(2024, 2, 29)", "date(2023, 12, 31)", "date(2000, 6, 15)"),
-    "datetime": ("datetime(2024, 1, 1, 0, 0)", "datetime(2024, 2, 29, 23, 59, 59)", "datetime(2000, 6, 15, 12, 30)"),
+    "date": ("date(2024, 1, 1)", "date(2024, 2, 29)", "date(2023, 12, 31)", "date(2000, 6, 15)", "date(2024, 6, 1)"),
+    "datetime": ("datetime(2024, 1, 1, 0, 0)", "datetime(2024, 2, 29, 23, 59, 59)", "datetime(2000, 6, 15, 12, 30)", "datetime(2024, 6, 1, 9, 0)"),
     "timedelta": ("timedelta(0)", "timedelta(days=1)", "timedelta(days=-1)", "timedelta(seconds=90)"),
     "Fraction": ("Fraction(0, 1)", "Fraction(1, 3)", "Fraction(-1, 2)"),
     "Path": ("Path('a.txt')", "Path('')", "Path('folder/b.csv')"),

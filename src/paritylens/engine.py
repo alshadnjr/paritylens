@@ -11,6 +11,7 @@ from .inputs import OMIT, Maker, Module, cannot_build, class_params, params, sim
 from .runner import Runner
 
 CASES = 500  # Inputs tried per function.
+FEW = 20  # "No difference" on fewer inputs than this says so in the headline.
 SECONDS = 4.0  # Time spent per function, at most.
 EXAMPLES = 3  # Examples shown for each kind of difference.
 PRIORITY = ("hang", "new_error", "type", "value", "error_gone", "error_changed", "message", "mutation", "output", "unhang")
@@ -61,6 +62,15 @@ def _pieces(tree: ast.Module) -> dict[str, list[ast.AST]]:
     return found
 
 
+def _loose(source: str) -> list[str]:
+    """Top-level statements that define no name, such as a bare print(...)."""
+    tree = ast.parse(source)
+    named = {id(node) for nodes in _pieces(tree).values() for node in nodes}
+    plain = (*_DEF, ast.ClassDef, ast.Pass)
+    is_text = lambda n: isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant)  # noqa: E731
+    return [_strip(n) for n in tree.body if id(n) not in named and not isinstance(n, plain) and not is_text(n)]
+
+
 def _uses(nodes: list[ast.AST], owner: str | None, names) -> set[str]:
     """Which of `names` this code relies on."""
     out = set()
@@ -109,10 +119,16 @@ def changed(old_source: str, new_source: str) -> dict:
         touched = {n for n in _reach(name, old) | _reach(name, new) if n not in same}
         if touched:
             functions[name] = "edited" if name in touched else "affected"
+    added = [n for n in new if n not in old and is_fn(new, n) and not skip(n)]
+    removed = [n for n in old if n not in new and is_fn(old, n) and not skip(n)]
+    # What changed, but is not part of any function that gets compared or listed.
+    told = set().union(*(_reach(n, pieces) for pieces in (old, new) for n in (*functions, *added, *removed)))
+    outside = bool((old.keys() | new.keys()) - same - told) or _loose(old_source) != _loose(new_source)
     return {
         "functions": functions,
-        "added": [n for n in new if n not in old and is_fn(new, n) and not skip(n)],
-        "removed": [n for n in old if n not in new and is_fn(old, n) and not skip(n)],
+        "added": added,
+        "removed": removed,
+        "outside": outside,
         "old": old,
         "new": new,
     }
@@ -444,6 +460,8 @@ class _Check:
             out.update(verdict="skipped", note="Every input we made ended in an error in both versions, so this says little. Type hints would help.")
         else:
             out["verdict"] = "same"
+            if started - blocked < min(FEW, self.cases):
+                out["note"] = "So few different inputs could be made that a real difference may have been missed."
         return out
 
     def _findings(self, groups):
@@ -569,7 +587,7 @@ def compare(old_source, new_source, *, start=None, expect=None, only=None, examp
         return _report([], [], [], f"The {side} version is not valid Python{line}: {getattr(error, 'msg', error)}.")
     names = [n for n in change["functions"] if only is None or n in only]
     if not names:
-        return _report([], change["added"], change["removed"], None)
+        return _report([], change["added"], change["removed"], None, change["outside"])
     change["new_code"] = compile(new_source, "<new>", "exec", dont_inherit=True)
     if start is None:
         start = lambda version: Runner(old_source if version == "old" else new_source, label=version)  # noqa: E731
@@ -615,7 +633,7 @@ def compare(old_source, new_source, *, start=None, expect=None, only=None, examp
         for side in sides:
             side.close()
     results.sort(key=lambda f: (_worry(f), f["why"] != "edited"))
-    return _report(results, change["added"], change["removed"], None)
+    return _report(results, change["added"], change["removed"], None, change["outside"])
 
 
 def _worry(result) -> int:
@@ -629,20 +647,27 @@ class _CannotLoad(Exception):
     pass
 
 
-def _report(functions, added, removed, error) -> dict:
+def _report(functions, added, removed, error, outside=False) -> dict:
     surprises = sum(1 for f in functions if f["verdict"] == "signature" or any(not x["expected"] for x in f["findings"]))
     count = lambda verdict: sum(f["verdict"] == verdict for f in functions)  # noqa: E731
     if error:
         headline = error
+    elif not functions and outside:
+        headline = "Not compared. Code outside functions changed, and ParityLens only compares functions."
     elif not functions:
         headline = "No function changed. Only comments, layout or new code differ." if not removed else "No function that exists in both versions changed."
     elif surprises or count("changed"):
         n = count("changed") + count("signature")
         headline = f"{n} of {len(functions)} changed {'function' if len(functions) == 1 else 'functions'} now {'behaves' if n == 1 else 'behave'} differently."
     elif count("same") == len(functions):
+        few = [f["compared"] for f in functions if f["note"]]
         headline = "No difference found."
+        if few and len(functions) == 1:
+            headline = f"No difference found, but only {few[0]} input{'' if few[0] == 1 else 's'} could be tried."
+        elif few:
+            headline = f"No difference found, but {len(few)} of {len(functions)} functions ran on very few inputs."
     elif count("same"):
         headline = f"No difference found in {count('same')} of {len(functions)} functions. The rest could not be checked."
     else:
         headline = "Nothing could be compared."
-    return {"headline": headline, "error": error, "surprises": surprises, "functions": functions, "added": added, "removed": removed}
+    return {"headline": headline, "error": error, "surprises": surprises, "functions": functions, "added": added, "removed": removed, "outside": outside}

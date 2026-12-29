@@ -23,6 +23,24 @@ class WhatChanged(unittest.TestCase):
         self.assertEqual(changed(old, new)["functions"], {})
         self.assertIn("No function changed", compare(old, new)["headline"])
 
+    def test_what_was_not_compared_is_said(self):
+        script = compare("x = 5\nprint(x * 2)\n", "x = 5\nprint(x * 3)\n")
+        self.assertIn("Not compared", script["headline"])
+        for body in ("def main():\n    return 1\n", "LIMIT = 1\n"):
+            self.assertIn("Not compared", compare(body, body.replace("1", "2"))["headline"])
+        both = compare("def f(a: int):\n    return a\nprint(1)\n", "def f(a: int):\n    return a + 0\nprint(2)\n")
+        self.assertTrue(both["outside"])
+        self.assertFalse(compare("def f(a):\n    return a\n", "import re\nN = 2\ndef f(a):\n    return a\ndef g(a):\n    return re.sub('a', 'b', a) * N\n")["outside"])
+
+    def test_few_inputs_are_said_in_the_headline(self):
+        old = "class Cart:\n    def __init__(self):\n        self.items = []\n    def total(self):\n        return sum(self.items)\n"
+        report = compare(old, old.replace("sum(self.items)", "round(sum(self.items))"))
+        self.assertEqual(report["headline"], "No difference found, but only 1 input could be tried.")
+
+    def test_dates_include_a_weekend(self):
+        old = "from datetime import date\ndef weekend(d: date):\n    return d.weekday() >= 5\n"
+        self.assertEqual(check(old, old.replace(">=", ">"))["verdict"], "changed")
+
     def test_a_changed_constant_reaches_the_functions_that_use_it(self):
         old = "LIMIT = 5\ndef low(n):\n    return n < LIMIT\ndef top(n):\n    return low(n)\ndef other(n):\n    return n\n"
         self.assertEqual(changed(old, old.replace("5", "6"))["functions"], {"low": "affected", "top": "affected"})
