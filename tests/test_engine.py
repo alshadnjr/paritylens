@@ -30,7 +30,8 @@ class WhatChanged(unittest.TestCase):
             self.assertIn("Not compared", compare(body, body.replace("1", "2"))["headline"])
         both = compare("def f(a: int):\n    return a\nprint(1)\n", "def f(a: int):\n    return a + 0\nprint(2)\n")
         self.assertTrue(both["outside"])
-        self.assertFalse(compare("def f(a):\n    return a\n", "import re\nN = 2\ndef f(a):\n    return a\ndef g(a):\n    return re.sub('a', 'b', a) * N\n")["outside"])
+        grown = "import re\nN = 2\ndef f(a):\n    return a\ndef g(a):\n    return re.sub('a', 'b', a) * N\n"
+        self.assertFalse(compare("def f(a):\n    return a\n", grown)["outside"])
 
     def test_few_inputs_are_said_in_the_headline(self):
         old = "class Cart:\n    def __init__(self):\n        self.items = []\n    def total(self):\n        return sum(self.items)\n"
