@@ -43,7 +43,7 @@ test("filters, opens rows and copies the test", async ({ page, context, browserN
   await expect(page.locator(".fn").nth(1)).toHaveAttribute("open", "");
   if (browserName === "chromium") await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.locator(".fn .copy").first().click();
-  await expect(page.locator("#toast")).toHaveClass(/on/);
+  await expect(page.locator(".fn .copy").first()).toHaveText(/Copied|Selected/);
   if (browserName === "chromium") expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("assert shipping(500) == 0");
 });
 
@@ -94,9 +94,9 @@ test("a link brings the code but does not run it", async ({ page, context, brows
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await type(page, "before", "def é(n):\n    return n\n");
   await type(page, "after", "def é(n):\n    return n + 1\n");
-  await page.getByText("Change nothing").click();
+  await page.getByText("Nothing (refactor)").click();
   await page.locator("#share").click();
-  await expect(page.locator("#toast")).toContainText("holds both versions of your code");
+  await expect(page.locator("#status")).toContainText("holds both versions of your code");
   const link = await page.evaluate(() => navigator.clipboard.readText());
   await page.goto("about:blank");
   await page.goto(link);
@@ -175,4 +175,48 @@ test("with reduced motion everything is simply there", async ({ page }) => {
   await page.reload();
   await expect(page.locator("#reading")).toContainText("Here it is");
   await expect(page.locator("footer .big")).toHaveCSS("opacity", "1");
+});
+
+test("every example answers at once, and settings never move the buttons", async ({ page }) => {
+  for (const name of ["A team’s best player", "A new discount", "A tidy-up at the checkout"]) {
+    await page.getByRole("button", { name }).click();
+    await expect(page.locator("#headline")).toBeVisible();
+    await expect(page.getByRole("button", { name })).toHaveAttribute("aria-pressed", "true");
+  }
+  const place = async () => (await page.locator("#run").evaluate((e) => e.getBoundingClientRect().top + scrollY)).toFixed(0);
+  const at = await place();
+  await page.getByText("Nothing (refactor)").click();
+  await expect(page.locator(".state.surprise").first()).toHaveText("Surprise");
+  await expect(page.locator("#status")).toHaveText("");
+  expect(await place()).toBe(at);
+  await page.getByText("Some cases", { exact: true }).click();
+  await expect(page.locator("#status")).toContainText("Your settings have changed");
+  await expect(page.getByRole("button", { name: "A tidy-up at the checkout" })).toHaveAttribute("aria-pressed", "true");
+  expect(await place()).toBe(at);
+  await page.getByText("Show everything").click();
+  await expect(page.locator("#status")).toHaveText("");
+  await page.locator("#after .cm-content").fill("x = 1");
+  await expect(page.locator("#status")).toContainText("The code has changed");
+});
+
+test("a refused copy still gives a link you can take", async ({ page }) => {
+  await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { value: { writeText: () => Promise.reject(new Error("no")) } }));
+  await page.locator("#share").click();
+  await expect(page.locator("#link")).toBeFocused();
+  await expect(page.locator("#link")).toHaveValue(/#c=/);
+  await page.locator(".fn .copy").first().click();
+  expect(await page.evaluate(() => getSelection()!.toString())).toContain("def test_shipping");
+});
+
+test("your own code starts from empty boxes", async ({ page }) => {
+  await page.getByRole("button", { name: "Use my own code" }).click();
+  await expect(page.locator("#before .cm-content")).toBeFocused();
+  await expect(page.locator("#before .cm-placeholder")).toHaveText("Paste the old version here");
+  await page.locator("#run").click();
+  await expect(page.locator("#status")).toContainText("Paste both versions first");
+  await type(page, "before", "import numpy\n\ndef f(n: int):\n    return n\n");
+  await type(page, "after", "import numpy\n\ndef f(n: int):\n    return n + 1\n");
+  await compare(page);
+  await expect(page.locator("#headline")).toContainText("numpy");
+  await expect(page.locator("#results")).toBeInViewport();
 });

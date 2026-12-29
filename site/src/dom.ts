@@ -9,28 +9,29 @@ export function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial
   return node;
 }
 
-let timer = 0;
-export function toast(text: string) {
-  const box = $("toast");
-  box.textContent = text;
-  box.classList.add("on");
-  clearTimeout(timer);
-  timer = window.setTimeout(() => box.classList.remove("on"), 4000);
-}
-
-export async function copy(text: string, done: string) {
+/** True if it worked. Some browsers and settings refuse. */
+export async function copy(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);
-    toast(done);
+    return true;
   } catch {
-    toast("Your browser did not allow copying. Select the text and copy it yourself.");
+    return false;
   }
 }
 
+/** The button itself says what happened, so nothing has to cover the page. */
 export function withCopy(pre: HTMLPreElement): HTMLElement {
   const button = el("button", { type: "button", className: "copy", textContent: "Copy" });
   button.setAttribute("aria-label", "Copy this code");
-  button.onclick = () => copy(pre.textContent ?? "", "Copied");
+  let timer = 0;
+  button.onclick = async () => {
+    const done = await copy(pre.textContent ?? "");
+    if (!done) getSelection()?.selectAllChildren(pre);
+    button.textContent = done ? "Copied" : "Selected";
+    $("heard").textContent = done ? "Copied." : "Your browser did not allow copying. The code is selected, so you can copy it yourself.";
+    clearTimeout(timer);
+    timer = window.setTimeout(() => (button.textContent = "Copy"), 2500);
+  };
   const box = el("div", { className: "with-copy" });
   pre.replaceWith(box);
   pre.tabIndex = 0;

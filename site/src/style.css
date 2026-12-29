@@ -146,8 +146,11 @@ html:not(.js) .strip { display: none; }
 .cm-editor { height: clamp(16rem, 46vh, 26rem); font-size: var(--t14); }
 .cm-editor.cm-focused { outline: 2px solid var(--accent) !important; outline-offset: -2px; }
 .cm-scroller { font-family: var(--mono) !important; line-height: 1.6 !important; }
-.ask { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem 2rem; padding-block: 1.25rem; }
-.ask > .actions { margin-left: auto; }
+.ask { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 1rem 2rem; padding-block: 1.25rem; }
+.ask > .actions { margin-top: 1.9rem; }
+.meaning { min-height: 6.6rem; }
+.meaning > p { color: var(--soft); font-size: var(--t14); padding-top: 2.6rem; max-width: 24rem; }
+.meaning > p:empty { display: none; }
 .intent { border: 0; padding: 0; position: relative; display: grid; grid-template-columns: repeat(3, 1fr); background: var(--well); isolation: isolate; margin-top: 1.9rem; }
 .intent legend { position: absolute; top: -1.9rem; font-size: var(--t14); color: var(--soft); white-space: nowrap; }
 .intent label { cursor: pointer; }
@@ -158,14 +161,21 @@ html:not(.js) .strip { display: none; }
 .intent .slider { position: absolute; z-index: -1; inset: 0 auto 0 0; width: calc(100% / 3); background: var(--ink); transition: transform 0.22s var(--ease); }
 .intent:has(label:nth-of-type(2) input:checked) .slider { transform: translateX(100%); }
 .intent:has(label:nth-of-type(3) input:checked) .slider { transform: translateX(200%); }
-.rule { display: grid; gap: 0.3rem; flex: 1 1 18rem; max-width: 26rem; }
+.rule { display: grid; gap: 0.3rem; max-width: 28rem; }
+.rule[hidden] { display: none; }
 .rule label { font-size: var(--t14); color: var(--soft); }
 .rule input { height: 48px; border: 1px solid var(--edge); background: var(--sheet); padding: 0 0.8rem; font-family: var(--mono); font-size: 1rem; width: 100%; }
+.link-box { display: grid; gap: 0.4rem; padding-bottom: 1rem; font-size: var(--t14); }
+.link-box[hidden] { display: none; }
+.link-box input { height: 48px; border: 1px solid var(--accent); background: var(--sheet); padding: 0 0.8rem; font-family: var(--mono); width: 100%; }
+.more { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+.more a { padding-block: 0.7rem; }
 .progress { height: 3px; background: var(--well); overflow: hidden; }
 .progress i { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform 0.3s var(--ease); }
 .status { min-height: 1.6rem; color: var(--soft); font-size: var(--t14); padding-block: 0.4rem; }
 
 /* Results */
+.results { scroll-margin-top: 5rem; }
 .results-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 1rem; }
 .results-head h3 { font-size: clamp(var(--t20), 2.6vw, var(--t28)); }
 .results-head .chips { margin: 0; }
@@ -260,16 +270,16 @@ dialog[open] { animation: rise 0.2s var(--ease); }
 #command-list li { padding: 0.65rem 0.75rem; cursor: pointer; }
 #command-list li[aria-selected="true"] { background: var(--ink); color: var(--page); }
 #command-list .none { color: var(--soft); cursor: default; }
-.toast { position: fixed; z-index: 40; left: 50%; bottom: 1.5rem; max-width: calc(100vw - 2rem); background: var(--ink); color: var(--page); padding: 0.75rem 1.1rem; font-size: var(--t14); opacity: 0; transform: translate(-50%, 1rem); transition: opacity 0.2s var(--ease), transform 0.2s var(--ease); pointer-events: none; }
-.toast.on { opacity: 1; transform: translate(-50%, 0); }
+.heard { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 /* Motion: opacity and transform only. Without JavaScript or with reduced motion, everything is simply there. */
 @keyframes rise { from { opacity: 0; transform: translateY(20px); } }
-@keyframes lift { from { transform: translateY(105%); } }
+/* The first words are readable from the first frame. They only settle into place. */
+@keyframes settle { from { transform: translateY(14px); } }
 @keyframes grow { from { transform: scaleY(0); } }
-.js h1 .line > span { animation: lift 0.6s var(--ease) both; }
+.js h1 .line > span { animation: settle 0.6s var(--ease) both; }
 .js h1 .line:nth-child(2) > span { animation-delay: 0.09s; }
-.js .rise { animation: rise 0.6s 0.25s var(--ease) both; }
+.js .rise { animation: settle 0.6s 0.12s var(--ease) both; }
 .js .tick::before, .js .tick::after { animation: grow 0.45s var(--ease) backwards; animation-delay: calc(0.35s + var(--n) * 9ms); }
 .js .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s var(--ease), transform 0.6s var(--ease); }
 .js .reveal.in { opacity: 1; transform: none; }
@@ -278,6 +288,9 @@ dialog[open] { animation: rise 0.2s var(--ease); }
 @media (max-width: 60rem) {
   nav { display: none; }
   .hero, .section-head, .limits { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .ask { grid-template-columns: auto auto; justify-content: space-between; }
+  .meaning { grid-row: 2; grid-column: 1 / -1; }
+  .meaning > p { padding-top: 0; }
   .story { display: block; }
   .stage { height: 46svh; top: 3.8rem; background: var(--page); border-bottom: 1px solid var(--rule); z-index: 5; }
   .steps li { min-height: 62svh; align-content: start; padding-top: 1.5rem; }
@@ -288,7 +301,9 @@ dialog[open] { animation: rise 0.2s var(--ease); }
   .editors { grid-template-columns: minmax(0, 1fr); }
   .pane + .pane { border-left: 0; border-top: 1px solid var(--edge); }
   .cm-editor { height: 17rem; font-size: 1rem; }
-  .ask, .ask > .actions { width: 100%; margin: 0; }
+  .ask { grid-template-columns: minmax(0, 1fr); }
+  .meaning { grid-row: auto; min-height: 8rem; }
+  .ask > .actions { margin: 0; }
   .ask .button { flex: 1; }
   .intent { width: 100%; }
   .intent span { padding: 0 0.4rem; }
@@ -311,6 +326,13 @@ dialog[open] { animation: rise 0.2s var(--ease); }
   .cards dl > div:first-child { grid-column: 1 / -1; border-bottom: 1px solid var(--rule); }
   .cards dl > div:nth-child(2) { border-left: 0; }
   [role="tab"] { font-size: var(--t14); }
+  /* Each release reads as a small card, because four columns don't fit. */
+  table, tbody, tr, td { display: block; }
+  thead { position: absolute; clip-path: inset(50%); }
+  tr { padding-block: 0.8rem; border-bottom: 1px solid var(--rule); }
+  td { border: 0; padding: 0.2rem 0; overflow-wrap: anywhere; }
+  td:nth-child(3)::before { content: "Before "; color: var(--soft); }
+  td:nth-child(4)::before { content: "Now "; color: var(--soft); }
 }
 @media (max-width: 23rem) {
   #scene-read { font-size: 0.65rem; }

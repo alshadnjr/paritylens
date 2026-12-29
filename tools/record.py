@@ -63,8 +63,9 @@ def story():
 
 
 def record():
-    before, after = example("checkout")
-    return {"report": engine.compare(before, after, seconds=60), "story": story()}
+    # In the order the website lists them. The discount example comes with its rule.
+    rules = {"checkout": None, "discount": "total > 1000", "roster": None}
+    return {"reports": [engine.compare(*example(name), expect=rule, seconds=60) for name, rule in rules.items()], "story": story()}
 
 
 def main():

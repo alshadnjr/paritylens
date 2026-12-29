@@ -1,92 +1,260 @@
 {
- "report": {
-  "headline": "2 of 3 changed functions now behave differently.",
-  "error": null,
-  "surprises": 2,
-  "functions": [
-   {
-    "name": "shipping",
-    "why": "edited",
-    "line": 4,
-    "signature": null,
-    "tried": 500,
-    "compared": 500,
-    "worked": 500,
-    "blocked": 0,
-    "lines": 1,
-    "reached": 1,
-    "missed": [],
-    "findings": [
-     {
-      "kind": "value",
-      "expected": false,
-      "count": 2,
-      "examples": [
-       {
-        "call": "shipping(500)",
-        "old": "returned 0",
-        "new": "returned 40",
-        "text": "With total = 500, it used to return 0. Now it returns 40.",
-        "test": "def test_shipping_keeps_its_behaviour():\n    assert shipping(500) == 0\n"
-       }
-      ]
-     }
-    ],
-    "note": null,
-    "verdict": "changed"
-   },
-   {
-    "name": "refund",
-    "why": "edited",
-    "line": 8,
-    "signature": null,
-    "tried": 500,
-    "compared": 500,
-    "worked": 500,
-    "blocked": 0,
-    "lines": 1,
-    "reached": 1,
-    "missed": [],
-    "findings": [
-     {
-      "kind": "error_gone",
-      "expected": false,
-      "count": 250,
-      "examples": [
-       {
-        "call": "refund(1, 0)",
-        "old": "stopped with ValueError: Refund is larger than the payment",
-        "new": "returned 0",
-        "text": "With amount = 1 and paid = 0, it used to stop with ValueError: Refund is larger than the payment. Now it returns 0.",
-        "test": "def test_refund_keeps_its_behaviour():\n    with pytest.raises(ValueError):\n        refund(1, 0)\n"
-       }
-      ]
-     }
-    ],
-    "note": null,
-    "verdict": "changed"
-   },
-   {
-    "name": "average",
-    "why": "edited",
-    "line": 12,
-    "signature": null,
-    "tried": 500,
-    "compared": 500,
-    "worked": 500,
-    "blocked": 0,
-    "lines": 1,
-    "reached": 1,
-    "missed": [],
-    "findings": [],
-    "note": null,
-    "verdict": "same"
-   }
-  ],
-  "added": [],
-  "removed": [],
-  "outside": false
- },
+ "reports": [
+  {
+   "headline": "2 of 3 changed functions now behave differently.",
+   "error": null,
+   "surprises": 2,
+   "functions": [
+    {
+     "name": "shipping",
+     "why": "edited",
+     "line": 4,
+     "signature": null,
+     "tried": 500,
+     "compared": 500,
+     "worked": 500,
+     "blocked": 0,
+     "lines": 1,
+     "reached": 1,
+     "missed": [],
+     "findings": [
+      {
+       "kind": "value",
+       "expected": false,
+       "count": 2,
+       "examples": [
+        {
+         "call": "shipping(500)",
+         "old": "returned 0",
+         "new": "returned 40",
+         "text": "With total = 500, it used to return 0. Now it returns 40.",
+         "test": "def test_shipping_keeps_its_behaviour():\n    assert shipping(500) == 0\n"
+        }
+       ]
+      }
+     ],
+     "note": null,
+     "verdict": "changed"
+    },
+    {
+     "name": "refund",
+     "why": "edited",
+     "line": 8,
+     "signature": null,
+     "tried": 500,
+     "compared": 500,
+     "worked": 500,
+     "blocked": 0,
+     "lines": 1,
+     "reached": 1,
+     "missed": [],
+     "findings": [
+      {
+       "kind": "error_gone",
+       "expected": false,
+       "count": 250,
+       "examples": [
+        {
+         "call": "refund(1, 0)",
+         "old": "stopped with ValueError: Refund is larger than the payment",
+         "new": "returned 0",
+         "text": "With amount = 1 and paid = 0, it used to stop with ValueError: Refund is larger than the payment. Now it returns 0.",
+         "test": "def test_refund_keeps_its_behaviour():\n    with pytest.raises(ValueError):\n        refund(1, 0)\n"
+        }
+       ]
+      }
+     ],
+     "note": null,
+     "verdict": "changed"
+    },
+    {
+     "name": "average",
+     "why": "edited",
+     "line": 12,
+     "signature": null,
+     "tried": 500,
+     "compared": 500,
+     "worked": 500,
+     "blocked": 0,
+     "lines": 1,
+     "reached": 1,
+     "missed": [],
+     "findings": [],
+     "note": null,
+     "verdict": "same"
+    }
+   ],
+   "added": [],
+   "removed": [],
+   "outside": false
+  },
+  {
+   "headline": "1 of 1 changed function now behaves differently.",
+   "error": null,
+   "surprises": 1,
+   "functions": [
+    {
+     "name": "discount",
+     "why": "edited",
+     "line": 1,
+     "signature": null,
+     "tried": 500,
+     "compared": 500,
+     "worked": 500,
+     "blocked": 0,
+     "lines": 5,
+     "reached": 5,
+     "missed": [],
+     "findings": [
+      {
+       "kind": "value",
+       "expected": false,
+       "count": 72,
+       "examples": [
+        {
+         "call": "discount(4.996)",
+         "old": "returned 4.996",
+         "new": "returned 5.0",
+         "text": "With total = 4.996, it used to return 4.996. Now it returns 5.0.",
+         "test": "def test_discount_keeps_its_behaviour():\n    assert discount(4.996) == pytest.approx(4.996)\n"
+        },
+        {
+         "call": "discount(45.393)",
+         "old": "returned 45.393",
+         "new": "returned 45.39",
+         "text": "With total = 45.393, it used to return 45.393. Now it returns 45.39.",
+         "test": null
+        },
+        {
+         "call": "discount(-11.337)",
+         "old": "returned -11.337",
+         "new": "returned -11.34",
+         "text": "With total = -11.337, it used to return -11.337. Now it returns -11.34.",
+         "test": null
+        }
+       ]
+      },
+      {
+       "kind": "value",
+       "expected": true,
+       "count": 6,
+       "examples": [
+        {
+         "call": "discount(1001.0)",
+         "old": "returned 1001.0",
+         "new": "returned 950.95",
+         "text": "With total = 1001.0, it used to return 1001.0. Now it returns 950.95.",
+         "test": "def test_discount_keeps_its_behaviour_2():\n    assert discount(1001.0) == pytest.approx(1001.0)\n"
+        },
+        {
+         "call": "discount(1001.0, True)",
+         "old": "returned 900.9",
+         "new": "returned 855.85",
+         "text": "With total = 1001.0 and member = True, it used to return 900.9. Now it returns 855.85.",
+         "test": null
+        },
+        {
+         "call": "discount(1000.01)",
+         "old": "returned 1000.01",
+         "new": "returned 950.01",
+         "text": "With total = 1000.01, it used to return 1000.01. Now it returns 950.01.",
+         "test": null
+        }
+       ]
+      }
+     ],
+     "note": null,
+     "verdict": "changed"
+    }
+   ],
+   "added": [],
+   "removed": [],
+   "outside": false
+  },
+  {
+   "headline": "1 of 1 changed function now behaves differently.",
+   "error": null,
+   "surprises": 1,
+   "functions": [
+    {
+     "name": "Team.best",
+     "why": "edited",
+     "line": 14,
+     "signature": null,
+     "tried": 500,
+     "compared": 500,
+     "worked": 500,
+     "blocked": 0,
+     "lines": 4,
+     "reached": 4,
+     "missed": [],
+     "findings": [
+      {
+       "kind": "value",
+       "expected": false,
+       "count": 29,
+       "examples": [
+        {
+         "call": "Team(players=[Player(name='', points=0), Player(name='A', points=0)]).best()",
+         "old": "returned Player(name='', points=0)",
+         "new": "returned Player(name='A', points=0)",
+         "text": "With Team.players = [Player(name='', points=0), Player(name='A', points=0)], it used to return Player(name='', points=0). Now it returns Player(name='A', points=0).",
+         "test": null
+        },
+        {
+         "call": "Team(players=[Player(name='3.5', points=0), Player(name='abc', points=0)]).best()",
+         "old": "returned Player(name='3.5', points=0)",
+         "new": "returned Player(name='abc', points=0)",
+         "text": "With Team.players = [Player(name='3.5', points=0), Player(name='abc', points=0)], it used to return Player(name='3.5', points=0). Now it returns Player(name='abc', points=0).",
+         "test": null
+        },
+        {
+         "call": "Team(players=[Player(name='', points=-1), Player(name='  a  ', points=-1)]).best()",
+         "old": "returned Player(name='', points=-1)",
+         "new": "returned Player(name='  a  ', points=-1)",
+         "text": "With Team.players = [Player(name='', points=-1), Player(name='  a  ', points=-1)], it used to return Player(name='', points=-1). Now it returns Player(name='  a  ', points=-1).",
+         "test": null
+        }
+       ]
+      },
+      {
+       "kind": "mutation",
+       "expected": false,
+       "count": 237,
+       "examples": [
+        {
+         "call": "Team(players=[Player(name='', points=0), Player(name='', points=-1)]).best()",
+         "old": "returned Player(name='', points=0)",
+         "new": "returned Player(name='', points=0)",
+         "text": "With Team.players = [Player(name='', points=0), Player(name='', points=-1)], it still returns Player(name='', points=0), but what it leaves behind changed: {'players': [Player(name='', points=0), Player(name='', points=-1)]} before, {'players': [Player(name='', points=-1), Player(name='', points=0)]} now.",
+         "test": null
+        },
+        {
+         "call": "Team(players=[Player(name='a', points=100), Player(name='', points=2)]).best()",
+         "old": "returned Player(name='a', points=100)",
+         "new": "returned Player(name='a', points=100)",
+         "text": "With Team.players = [Player(name='a', points=100), Player(name='', points=2)], it still returns Player(name='a', points=100), but what it leaves behind changed: {'players': [Player(name='a', points=100), Player(name='', points=2)]} before, {'players': [Player(name='', points=2), Player(name='a', points=100)]} now.",
+         "test": null
+        },
+        {
+         "call": "Team(players=[Player(name='0', points=500), Player(name='', points=-1)]).best()",
+         "old": "returned Player(name='0', points=500)",
+         "new": "returned Player(name='0', points=500)",
+         "text": "With Team.players = [Player(name='0', points=500), Player(name='', points=-1)], it still returns Player(name='0', points=500), but what it leaves behind changed: {'players': [Player(name='0', points=500), Player(name='', points=-1)]} before, {'players': [Player(name='', points=-1), Player(name='0', points=500)]} now.",
+         "test": null
+        }
+       ]
+      }
+     ],
+     "note": null,
+     "verdict": "changed"
+    }
+   ],
+   "added": [],
+   "removed": [],
+   "outside": false
+  }
+ ],
  "story": {
   "tried": "000000000000000001100000010000000010100001100000000000000100000010000000000010001000000000000000000000100000100000001000000000001000101000000000000011100000000000000000001000000001010000000000000010010010010010000010000000000000000000000100",
   "ladder": [

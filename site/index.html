@@ -67,29 +67,33 @@
       <section class="try" id="try" aria-labelledby="try-title">
         <div class="section-head">
           <h2 id="try-title">Put two versions side by side</h2>
-          <p>Your code stays in this tab. Python itself runs here, in your browser.</p>
+          <p>Your code stays in this tab. It runs on Python 3.14, here in your browser, with the standard library only. Code that imports packages such as numpy needs the <a href="#project">command line version</a>.</p>
         </div>
 
         <div class="chips" role="group" aria-label="Examples" id="examples"></div>
         <p class="notice" id="notice" role="status" hidden></p>
 
         <div class="editors">
-          <div class="pane"><h3 id="before-label">Before</h3><div id="before"></div></div>
-          <div class="pane"><h3 id="after-label">Now</h3><div id="after"></div></div>
+          <div class="pane"><h3 id="before-label">Paste your old code</h3><div id="before"></div></div>
+          <div class="pane"><h3 id="after-label">Paste your new code</h3><div id="after"></div></div>
         </div>
 
         <div class="ask">
           <fieldset class="intent" id="intent">
-            <legend>What was this change meant to do?</legend>
-            <label><input type="radio" name="intent" value="show" checked /><span>Just show me</span></label>
-            <label><input type="radio" name="intent" value="none" /><span>Change nothing</span></label>
-            <label><input type="radio" name="intent" value="rule" /><span>Change some cases</span></label>
+            <legend>What did you mean to change?</legend>
+            <label><input type="radio" name="intent" value="show" checked /><span>Show everything</span></label>
+            <label><input type="radio" name="intent" value="none" /><span>Nothing (refactor)</span></label>
+            <label><input type="radio" name="intent" value="rule" /><span>Some cases</span></label>
             <i class="slider" aria-hidden="true"></i>
           </fieldset>
-          <div class="rule" id="rule-box" hidden>
-            <label for="rule">Change is expected when</label>
-            <input id="rule" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="total > 1000" aria-describedby="rule-help" />
-            <small id="rule-help">Use the function’s own parameter names. Anything outside this rule is a surprise.</small>
+          <!-- Always takes the same room, so nothing moves when the choice changes. -->
+          <div class="meaning">
+            <p id="meaning"></p>
+            <div class="rule" id="rule-box" hidden>
+              <label for="rule">Change is expected when</label>
+              <input id="rule" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="total > 1000" aria-describedby="rule-help" />
+              <small id="rule-help">Use the function’s own parameter names. Anything else is a surprise.</small>
+            </div>
           </div>
           <div class="actions">
             <button class="button primary" id="run" type="button">Compare</button>
@@ -98,6 +102,10 @@
           </div>
         </div>
 
+        <div class="link-box" id="link-box" hidden>
+          <label for="link">Your browser did not allow copying. Copy this link yourself. It holds both versions of your code.</label>
+          <input id="link" type="text" readonly />
+        </div>
         <div class="progress" id="progress" hidden><i></i></div>
         <p class="status" id="status" role="status"></p>
         <div class="results" id="results" aria-live="off"></div>
@@ -168,6 +176,7 @@ paritylens --refactor
 
 # Only some cases should change.
 paritylens --expect "total > 1000"</code></pre>
+            <p class="more"><a href="https://github.com/alshadnjr/paritylens#readme">Read the full guide</a> <a href="https://github.com/alshadnjr/paritylens#say-what-you-meant-to-change">See how rules work</a></p>
           </div>
           <div role="tabpanel" id="panel-1" aria-labelledby="tab-1" tabindex="0" hidden>
             <p>Add one file. Each pull request then gets a report, and a note on the lines that changed.</p>
@@ -212,7 +221,7 @@ Show me every surprise before you call the work done.</code></pre>
       <p class="big">Did it change?<br /><a href="#try">Find out.</a></p>
       <p class="foot-row">
         <span>MIT licence. Made by <a href="https://alshadh-portfolio.vercel.app">Alshadh</a>.</span>
-        <a href="https://github.com/alshadnjr/paritylens">Source on GitHub</a>
+        <span><a href="https://github.com/alshadnjr/paritylens/issues">Report a problem</a> &nbsp; <a href="https://github.com/alshadnjr/paritylens">Source on GitHub</a></span>
       </p>
     </footer>
 
@@ -220,7 +229,7 @@ Show me every surprise before you call the work done.</code></pre>
       <input id="command-search" type="text" placeholder="Type a command" aria-label="Type a command" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="command-list" />
       <ul id="command-list" role="listbox" aria-label="Commands"></ul>
     </dialog>
-    <div class="toast" id="toast" role="status"></div>
+    <div class="heard" id="heard" role="status"></div>
     <noscript><p class="notice">The comparison tool needs JavaScript. The <a href="https://github.com/alshadnjr/paritylens">command line version</a> does not.</p></noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
